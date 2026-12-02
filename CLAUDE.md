@@ -1,6 +1,7 @@
+
 # CLAUDE.md — rubric-refiner
 
-This project refines an assessment prompt (a rubric) until a scoring LLM's outputs agree with the reference
+This project refines an assessment prompt (a rubric) until a scoring LLM's outputs agree with the referenc
 judgements people already made on the same submissions. NGOs use it for many different programmes, so nothing in
 the code or the prompts may be specific to one programme.
 
@@ -44,12 +45,13 @@ uv sync                                           # environment from uv.lock
 uv run refiner --sheet S.xlsx --prompt v0.md --run runs/NAME [--context C.md] [--schema out.json] \
     [--docs-dir DIR] [--model M] [--effort low|medium|high] [--n N] [--rounds 8] [--split 80/20] [--seed 0] [--budget USD]
 uv run refiner ... --prepare                      # setup only: columns, layers, attachments, questions
+uv run evaluate --sheet S.xlsx --prompt rubric.md --run runs/NAME [--context C.md] [--n N]  # evaluator only: no refinement
+uv run assess --sheet S.xlsx --prompt rubric.md --columns "A,B,C"  # fill new columns A, B, C per row; no parser, no run folder
 uv run fastmcp run refiner/mcp/server.py:mcp      # the MCP server by hand (stdio)
 uv run refiner-server                             # HTTP on 127.0.0.1:8765, what Kaapi uses
 ```
 
-Rerunning the same command resumes the run. A cheap smoke test is `--n 6 --rounds 2 --model claude-opus-5-5
---effort low` on a fresh run folder; copy an existing `setup/setup.json` into it to skip the parser call.
+Rerunning the same command resumes the run. A cheap smoke test is `--n 6 --rounds 2 --model claude-opus-5-5 --effort low` on a fresh run folder; copy an existing `setup/setup.json` into it to skip the parser call.
 
 ## Rules
 

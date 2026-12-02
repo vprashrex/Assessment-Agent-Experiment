@@ -26,6 +26,8 @@ dependencies = [
 
 [project.scripts]
 refiner = "refiner.__main__:main"
+evaluate = "refiner.evaluate:main"
+assess = "refiner.assess:main"
 refiner-mcp = "refiner.mcp.server:main"
 refiner-server = "refiner.mcp.server:serve"
 

@@ -13,6 +13,8 @@ its own CLAUDE.md with one line per file; the project rules are in the root CLAU
 | `api.py` | the public functions (prepare, refine, start, stop, status, checklist, version_report, rubric, report, results_file, health); the CLI and the server call these |
 | `config.py` | `RunConfig`: every setting of a run; `DEFAULTS` and `HELP` are the one source of defaults and option text for every surface; `run_models()` for the lock |
 | `paths.py` | where the refiner keeps a chat's files (`refiner-data/chats/<id>/{inputs,run}`) and `ROOT`, the project folder |
+| `assess.py` | `uv run assess …`: a plain script, no parser or run folder: every sheet row goes to the rubric, the model fills the columns named in `--columns`, a copy of the sheet is written with them appended; in batches with threads; `--run DIR` holds every output (workbook, `answers.json`, `spend.json`), cumulative cost is printed per batch, `--budget` caps the run; resumes from `answers.json` |
+| `evaluate.py` | evaluator only: `uv run evaluate …` scores every row by the rubric with analysis and verdict, writes `<run>/evaluation.xlsx` (sheet + Claude columns, and a side-by-side Comparison with the human scores and comments); no refinement, the model never sees human values; reuses the parser, items and scorer call |
 | `__main__.py` | the CLI: `uv run refiner …`; emits `run.started` / `run.done` / `run.failed` around a run |
 | `__init__.py` | re-exports the API: `from refiner import RunConfig, prepare, start, status` |
 

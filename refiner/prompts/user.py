@@ -77,6 +77,24 @@ USER = {
         'Return the JSON object exactly as specified.'
     ),
 
+    # ---------- evaluator: one submission judged by the rubric (its system prompt), with written analysis ----------
+    'evaluator': (
+        '{submission}\n'
+        '\n'
+        'Evaluate the submission above strictly by the rubric. For every score field also give "<field>_analysis": '
+        'the evidence from the submission and the rubric clauses that decide that score, in two to five sentences. '
+        'Give "verdict": one or two sentences on the submission overall. Return the JSON object exactly as specified.'
+    ),
+
+    # ---------- assessor: one sheet row judged by the rubric, one written answer per requested column ----------
+    'assessor': (
+        'ROW:\n'
+        '{row}\n'
+        '\n'
+        'Assess this row strictly by the rubric. Fill each requested field with your finding for it, grounded in the '
+        'row above; say so plainly where the row holds no evidence. Return the JSON object exactly as specified.'
+    ),
+
     # ---------- scorer, decision API: one question per metric; the rubric is the evidence sent first ----------
     'decision_instructions': (
         'Score the submission on "{field}" exactly as the rubric above defines that score: its criteria, caps, '

@@ -74,6 +74,7 @@ rubric-refiner/
 ```
 
 A run folder holds:
+
 - `results.xlsx`: **Results** (the inputs plus the final rubric's full output, one column per output key),
   **Agreement** (exact matches, within 1 point, average gap — one row per metric for train, and for test once it is
   scored), **Items** (every submission with its split, reference and scores), and the versions, rounds, checklist,
@@ -94,13 +95,13 @@ uv sync
 
 Inputs, placed in the project folder:
 
-| File | What it is |
-|---|---|
-| `sheet.xlsx` or `sheet.csv` | one row per submission: input columns and the people's reference score(s) |
-| `context.md` | short notes: which columns are inputs, which hold the reference, which metrics to refine |
-| `v0.md` | the rubric prompt used today |
-| `output_schema.json` | optional: the JSON the scorer must return |
-| `docs/` | optional: local copies of files whose links cannot be downloaded |
+| File                            | What it is                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `sheet.xlsx` or `sheet.csv` | one row per submission: input columns and the people's reference score(s)                |
+| `context.md`                  | short notes: which columns are inputs, which hold the reference, which metrics to refine |
+| `v0.md`                       | the rubric prompt used today                                                             |
+| `output_schema.json`          | optional: the JSON the scorer must return                                                |
+| `docs/`                       | optional: local copies of files whose links cannot be downloaded                         |
 
 Check the setup first (columns, metrics, layers, attachments, split sizes, open questions), then refine with the
 same command without `--prepare`. Rerunning a command resumes its run; the split, `--n` and the models are fixed
@@ -113,30 +114,30 @@ uv run refiner --sheet sheet.xlsx --context context.md --prompt v0.md --schema o
 
 All options (`uv run refiner --help` prints the same list; the defaults live in `refiner/config.py`):
 
-| Option | Default | What it sets |
-|---|---|---|
-| `--sheet` | required | the sheet of submissions (`.xlsx` or `.csv`) |
-| `--sheet-name` | first sheet | which sheet of an Excel file to read |
-| `--context` | none | optional context notes (which columns are inputs, which hold the reference, answers to the parser's questions); without them the parser works from the sheet and the rubric |
-| `--prompt` | required | the rubric in use today (v0) |
-| `--schema` | none | the output schema the scorer answers in |
-| `--run` | required | the run folder |
-| `--docs-dir` | none | local copies of linked files, matched by name |
-| `--model` | the `judge` default in `models.yaml` | model for every agent; the per-agent options override it |
-| `--scorer` | same as `--model` | the **scorer**, the model production uses: any generative model, or a decision model (`gpt-6-luna-decisions`, `gemini-decision-1`) |
-| `--scorer-effort` | `low` | reasoning effort for the scorer alone (production scorers run lean); ignored by decision models |
-| `--parser-model`, `--judge-model`, `--generator-model` | same as `--model` | one agent's model |
-| `--effort` | `high` | reasoning effort for every other model: `low`, `medium`, `high` |
-| `--rounds` | `8` | most rounds per metric |
-| `--patience` | `4` | stop a metric after this many rejected rounds in a row |
-| `--target` | none | stop a metric once its MAE on train reaches this |
-| `--n` | all | use only the first N submissions (fixed at preparation) |
-| `--split` | `80/20` | train/test share; the rubric is tuned on train only, test is scored once at the end (`100/0` = no holdout) |
-| `--seed` | `0` | which submissions go to train and test |
-| `--budget` | none | USD: stop at the next round boundary once this much is spent (best version kept); no model call starts above 1.25 × budget |
-| `--pause-after` | none | stop every metric after this round without the end work (no shrink loop, composer, polish or test pass), to look at the round; rerun with a higher value, or without it, to continue |
-| `--workers` | `24` | parallel model calls |
-| `--prepare` | off | set up only and print the setup |
+| Option                                                       | Default                                  | What it sets                                                                                                                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--sheet`                                                  | required                                 | the sheet of submissions (`.xlsx` or `.csv`)                                                                                                                                     |
+| `--sheet-name`                                             | first sheet                              | which sheet of an Excel file to read                                                                                                                                                 |
+| `--context`                                                | none                                     | optional context notes (which columns are inputs, which hold the reference, answers to the parser's questions); without them the parser works from the sheet and the rubric          |
+| `--prompt`                                                 | required                                 | the rubric in use today (v0)                                                                                                                                                         |
+| `--schema`                                                 | none                                     | the output schema the scorer answers in                                                                                                                                              |
+| `--run`                                                    | required                                 | the run folder                                                                                                                                                                       |
+| `--docs-dir`                                               | none                                     | local copies of linked files, matched by name                                                                                                                                        |
+| `--model`                                                  | the `judge` default in `models.yaml` | model for every agent; the per-agent options override it                                                                                                                             |
+| `--scorer`                                                 | same as `--model`                      | the **scorer**, the model production uses: any generative model, or a decision model (`gpt-6-luna-decisions`, `gemini-decision-1`)                                         |
+| `--scorer-effort`                                          | `low`                                  | reasoning effort for the scorer alone (production scorers run lean); ignored by decision models                                                                                      |
+| `--parser-model`, `--judge-model`, `--generator-model` | same as `--model`                      | one agent's model                                                                                                                                                                    |
+| `--effort`                                                 | `high`                                 | reasoning effort for every other model: `low`, `medium`, `high`                                                                                                                |
+| `--rounds`                                                 | `8`                                    | most rounds per metric                                                                                                                                                               |
+| `--patience`                                               | `4`                                    | stop a metric after this many rejected rounds in a row                                                                                                                               |
+| `--target`                                                 | none                                     | stop a metric once its MAE on train reaches this                                                                                                                                     |
+| `--n`                                                      | all                                      | use only the first N submissions (fixed at preparation)                                                                                                                              |
+| `--split`                                                  | `80/20`                                | train/test share; the rubric is tuned on train only, test is scored once at the end (`100/0` = no holdout)                                                                         |
+| `--seed`                                                   | `0`                                    | which submissions go to train and test                                                                                                                                               |
+| `--budget`                                                 | none                                     | USD: stop at the next round boundary once this much is spent (best version kept); no model call starts above 1.25 × budget                                                          |
+| `--pause-after`                                            | none                                     | stop every metric after this round without the end work (no shrink loop, composer, polish or test pass), to look at the round; rerun with a higher value, or without it, to continue |
+| `--workers`                                                | `24`                                   | parallel model calls                                                                                                                                                                 |
+| `--prepare`                                                | off                                      | set up only and print the setup                                                                                                                                                      |
 
 `--model` and the per-agent options take any model in `models.yaml` (or any name the providers route by prefix);
 `--effort` works the same way for all of them. A decision scorer answers with probabilities instead of prose and
@@ -184,6 +185,7 @@ background and return at once, so poll `run_status`.
 - **By hand**: `uv run fastmcp run refiner/mcp/server.py:mcp`, or `uv run refiner-server` for HTTP on 127.0.0.1:8765.
 
 The flow:
+
 1. `prepare_run`.
 2. `run_status` until the setup is ready; answer any questions in the context file.
 3. `start_run`.
