@@ -16,7 +16,7 @@ Rules:
   (`split.guard` asserts it). Test is scored once, after the loop has stopped (`metric.test` / `composed.test`).
 - The gate (`loop.decide` → `math_tool.keep_candidate`): exact matches decide, measured twice — a first-pass winner
   is scored once more and the pooled numbers (`math_tool.pool`) give the verdict; equal accuracy and shorter is kept
-  outright. Once the loop stops, the shrink loop (`loop.simplify`, MODE: SIMPLIFY, versions `vS`, `vS2`, …)
+  outright. `decide` raises when the baseline has no scored items. Once the loop stops, the shrink loop (`loop.simplify`, MODE: SIMPLIFY, versions `vS`, `vS2`, …)
   compresses the best version pass after pass while the exact matches hold, and `math_tool.diagnose` writes a
   plain-language note (dataset / rubric-context / scorer) with one action, emitted as `metric.diagnosis`.
 - `--pause-after N`: `loop.refine` returns after round N with `state.json["paused"]` set and a `metric.paused` event,

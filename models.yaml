@@ -961,3 +961,20 @@ models:
   pricing:  # ai.google.dev: $2 / $10 through 2026-11-30, then $4 / $20
     response: {input_token_cost: 2, output_token_cost: 10}
   is_active: true
+- provider: google
+  model_name: gemini-4-neon
+  label: Gemini 4 Neon
+  completion_type: [text]
+  roles: [generator, scorer]
+  tools: false
+  config:
+    thinking_level:
+      type: enum
+      default: high
+      options: [minimal, low, medium, high]
+      description: Max reasoning depth before output. high = best quality, low = faster/cheaper.
+  input_modalities: [TEXT, IMAGE, PDF]
+  output_modalities: [TEXT]
+  pricing:  # blog.google launch post, 2026-12: $3 in / $15 out per 1M (global), $0.15 cached input
+    response: {input_token_cost: 3, output_token_cost: 15}
+  is_active: true

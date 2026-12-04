@@ -184,6 +184,8 @@ def decide(exact_best: float, mae_best: float, first: dict, words_best: int, wor
     pass; a first-pass win only makes it borderline, then `second()` scores once more and returns (alignment,
     compare) of that pass, and the pooled numbers (math_tool.pool) give the verdict. Used by the per-metric loop
     and by both fan-out stages."""
+    if mae_best >= 1e9:  # the best version has no scored item: any candidate would "win" against nothing
+        raise RuntimeError("gate: the baseline has no scored items; delete its scores.json and rerun to score it again")
     gate = M.keep_candidate(exact_best, first.get("exact", 0), mae_best, first.get("mae", 1e9), words_best, words_cand,
                             len(mv["closer"]), len(mv["further"]))
     if gate["borderline"]:

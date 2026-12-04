@@ -62,6 +62,9 @@ def score_all(rubric: str, items: list[dict], outs: dict[str, dict], model: str,
     jobs = [(contextvars.copy_context(), it) for it in items]
     with ThreadPoolExecutor(workers) as ex:
         answers = dict(ex.map(lambda j: j[0].run(one, j[1]), jobs))
+    if answers and not any(answers.values()):  # every call failed (a dead key, an outage): never save it as scores
+        raise llm.LLMError(f"{model}: all {len(answers)} scorer calls failed; nothing saved")
+    # ponytail: a pass where only some calls fail still saves those items as missing; raise on a share if that bites
     if raw is not None:
         raw.update(answers)
     return {k: {i: parse_output(a, o) for i, a in answers.items()} for k, o in outs.items()}

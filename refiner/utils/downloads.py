@@ -40,22 +40,28 @@ def _download(url: str) -> tuple[bytes, str] | None:
 
 
 def _local(hints: list[str], docs_dir: Path | None) -> Path | None:
-    """A file in docs_dir whose name best matches one of the row's text values (title, name...)."""
+    """A file in docs_dir whose name best matches one of the row's text values (title, name...). None when two
+    files match equally well: a wrong file is worse than a missing one, which the setup reports."""
     if not docs_dir:
         return None
     files = [p for p in docs_dir.iterdir() if p.is_file() and not p.name.startswith(".")]
     norm = lambda s: re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()  # noqa: E731
-    best, score = None, 0.0
+    scores = []
     for p in files:
-        stem = norm(p.stem)
+        stem, s = norm(p.stem), 0.0
         for h in hints:
             h = norm(h)
-            if len(h) < 4 or h in ("nan", "none", "null"):
+            if not h or h in ("nan", "none", "null"):
                 continue
-            s = 1.0 if f" {h} " in f" {stem} " else difflib.SequenceMatcher(None, h, stem[: len(h) + 5]).ratio()
-            if s > score:
-                best, score = p, s
-    return best if score >= 0.75 else None
+            if f" {h} " in f" {stem} ":
+                s = 1.0  # a whole-word match, short names included
+            elif len(h) >= 4:  # fuzzy only on longer values: short ones match anything
+                s = max(s, difflib.SequenceMatcher(None, h, stem[: len(h) + 5]).ratio())
+        scores.append((s, p))
+    scores.sort(key=lambda x: -x[0])
+    if not scores or scores[0][0] < 0.75 or (len(scores) > 1 and scores[1][0] == scores[0][0]):
+        return None
+    return scores[0][1]
 
 
 def fetch(url: str, hints: list[str], docs_dir: Path | None) -> Path | None:

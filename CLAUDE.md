@@ -29,6 +29,7 @@ rubric-refiner/
 ├── runs/                one folder per run (gitignored)
 ├── refiner-data/        chats/<chat_id>/{inputs/, run/}: the server's own files, only it writes there (gitignored;
 │                        RUBRIC_REFINER_DATA). A chat's conversation is not here: the Kaapi backend keeps it
+├── tests/               check_silent_failures.py: run with `uv run python tests/check_silent_failures.py`
 ├── docs/                architecture.md, database.md (tables, memory, pg_cron heartbeat), transport.md (SSE)
 ├── cache/files/         downloaded attachments, keyed by link (gitignored)
 ├── models.yaml          every model: provider, roles, effort options, pricing; served at GET /models for the UI
@@ -138,6 +139,9 @@ Rerunning the same command resumes the run. A cheap smoke test is `--n 6 --round
 - Use `paths.ROOT` for the project folder, never `Path(__file__).parents[N]`: modules sit at different depths.
 - Claude Desktop starts servers with a short PATH; its config uses the absolute path to `uv`.
 - Items store attachment paths relative to the project root (older runs) or absolute (newer runs); both resolve.
+- Scores are cached per version (`versions/vN/scores.json`) and a resume trusts them. `score_all` refuses a pass
+  where every call failed and the gate refuses an empty baseline, but a pass where only some calls failed still
+  saves those items as missing.
 - Run folders from before the split have no `setup/split.json`: every reader treats them as all-train, no test.
 - Git history: the commits on `feat/code-update` that carried programme prompts and sheets from before the
   `z_assessment/` rule were rewritten with `git filter-repo` and force-pushed on 2026-11-23; a mirror of the old
